@@ -51,7 +51,10 @@ digraph mini_plan {
     "生成两页 HTML" [shape=box];
     "自检通过?" [shape=diamond];
     "修正 plan" [shape=box];
-    "保存 active plan" [shape=doublecircle];
+    "保存 active plan" [shape=box];
+    "询问是否打开 HTML" [shape=diamond];
+    "使用 default browser 打开 HTML" [shape=doublecircle];
+    "结束" [shape=doublecircle];
 
     "收到用户目标" -> "目标具体且可行?";
     "目标具体且可行?" -> "拒绝且不创建 plan" [label="no"];
@@ -72,10 +75,13 @@ digraph mini_plan {
     "自检通过?" -> "修正 plan" [label="no"];
     "修正 plan" -> "自检通过?";
     "自检通过?" -> "保存 active plan" [label="yes"];
+    "保存 active plan" -> "询问是否打开 HTML";
+    "询问是否打开 HTML" -> "使用 default browser 打开 HTML" [label="yes"];
+    "询问是否打开 HTML" -> "结束" [label="no"];
 }
 ```
 
-终态只能是“拒绝且不创建 plan”或“保存 active plan”。
+终态只能是“拒绝且不创建 plan”“使用 default browser 打开 HTML”或“结束”。
 
 ## 执行方法
 
@@ -188,4 +194,9 @@ minipowers/plan_YYYYMMDD_HHMM_some_meaningful_plan_title.html
 
 ## 完成回复
 
-只报告 plan 已生成及其路径，并提醒用户可直接打开查看。不要开始 implement，也不要自动调用 `mini-work`。
+1. 报告 plan 已生成及其路径。
+2. 询问用户是否需要现在打开 HTML，只提供 yes / no 两个动作。
+3. 用户选择 yes 时，使用操作系统的 default browser 打开生成的 HTML，然后结束。
+4. 用户选择 no 时，直接结束。
+
+不要开始 implement，也不要自动调用 `mini-work`。
