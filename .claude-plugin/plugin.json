@@ -1,0 +1,18 @@
+{
+  "name": "minipowers",
+  "description": "轻量的代码计划与计划执行 skills",
+  "version": "0.1.0",
+  "author": {
+    "name": "DexterDreeeam"
+  },
+  "homepage": "https://github.com/DexterDreeeam/MiniPowers",
+  "repository": "https://github.com/DexterDreeeam/MiniPowers",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "planning",
+    "implementation",
+    "workflow",
+    "chinese"
+  ]
+}
