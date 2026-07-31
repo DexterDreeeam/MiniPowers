@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="minipowers-plan-version" content="1">
+  <meta name="minipowers-plan-status" content="active">
+  <title>Plan title</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #5d687c;
+      --line: #d9dfeb;
+      --paper: #ffffff;
+      --canvas: #eef2f8;
+      --accent: #2457d6;
+      --modify: #fff3c4;
+      --create: #dff7e7;
+      --delete: #ffe1e1;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); }
+    main { padding: 28px 0; }
+    .page {
+      width: min(210mm, calc(100vw - 32px));
+      min-height: 297mm;
+      margin: 0 auto 28px;
+      padding: 18mm;
+      background: var(--paper);
+      box-shadow: 0 12px 36px rgb(38 49 74 / 12%);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 { margin: 24px 0 10px; font-size: 18px; color: var(--accent); }
+    h3 { margin: 0 0 8px; font-size: 15px; }
+    p, li, td, th { font-size: 13px; line-height: 1.55; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .summary { padding: 12px 14px; border-left: 4px solid var(--accent); background: #f4f7ff; }
+    .architecture {
+      overflow: hidden;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .architecture svg { display: block; width: 100%; height: auto; }
+    .legend { display: flex; gap: 12px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .tag.modify { background: var(--modify); }
+    .tag.create { background: var(--create); }
+    .tag.delete { background: var(--delete); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px; vertical-align: top; border: 1px solid var(--line); text-align: left; }
+    th { background: #f5f7fb; }
+    code, pre { font-family: Consolas, "Courier New", monospace; }
+    pre { overflow-wrap: anywhere; white-space: pre-wrap; margin: 6px 0; font-size: 11px; }
+    .change-item { margin: 0 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; break-inside: avoid; }
+    .change-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .change-grid { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; }
+    .change-grid dt { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .change-grid dd { margin: 0; font-size: 12px; line-height: 1.5; }
+    @page { size: A4; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      main { padding: 0; }
+      .page { width: 210mm; min-height: 297mm; margin: 0; box-shadow: none; break-after: page; }
+      .page:last-child { break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main data-minipowers-plan data-plan-id="plan_YYYYMMDD_HHMM_meaningful_title">
+    <section class="page" data-page="overview">
+      <header>
+        <h1>Meaningful plan title</h1>
+        <div class="meta">生成时间：<time datetime="YYYY-MM-DDTHH:MM:SS+08:00">YYYY-MM-DD HH:MM UTC+08:00</time></div>
+        <p class="summary">用一句话描述可验证的代码目标。</p>
+      </header>
+
+      <section data-section="goals">
+        <h2>目标</h2>
+        <ol>
+          <li>一级目标
+            <ol>
+              <li>可选的二级子目标</li>
+            </ol>
+          </li>
+          <li>一级目标</li>
+        </ol>
+      </section>
+
+      <section data-section="architecture">
+        <h2>修改范围架构图</h2>
+        <div class="architecture">
+          <svg viewBox="0 0 760 260" role="img" aria-labelledby="arch-title arch-desc">
+            <title id="arch-title">修改范围架构图</title>
+            <desc id="arch-desc">展示相关模块、依赖方向、修改区域和接口。</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#5d687c"></path>
+              </marker>
+            </defs>
+            <rect x="30" y="70" width="190" height="90" rx="12" fill="#ffffff" stroke="#9aa6ba" stroke-width="2"></rect>
+            <text x="125" y="105" text-anchor="middle" font-size="15" fill="#172033">现有调用模块</text>
+            <text x="125" y="132" text-anchor="middle" font-size="12" fill="#5d687c">保持不变</text>
+            <line x1="220" y1="115" x2="300" y2="115" stroke="#5d687c" stroke-width="2" marker-end="url(#arrow)"></line>
+            <rect x="305" y="45" width="220" height="140" rx="12" fill="#fff3c4" stroke="#d39b00" stroke-width="3"></rect>
+            <text x="415" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#172033">[修改] 目标模块</text>
+            <text x="415" y="111" text-anchor="middle" font-size="12" fill="#5d687c">职责与内部改动摘要</text>
+            <rect x="340" y="130" width="150" height="32" rx="8" fill="#f4f7ff" stroke="#2457d6"></rect>
+            <text x="415" y="151" text-anchor="middle" font-size="12" fill="#2457d6">[接口] ExactType</text>
+            <line x1="525" y1="115" x2="605" y2="115" stroke="#5d687c" stroke-width="2" marker-end="url(#arrow)"></line>
+            <rect x="610" y="70" width="120" height="90" rx="12" fill="#dff7e7" stroke="#2d9b58" stroke-width="3"></rect>
+            <text x="670" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#172033">[新增]</text>
+            <text x="670" y="132" text-anchor="middle" font-size="12" fill="#5d687c">新模块</text>
+          </svg>
+          <div class="legend">
+            <span class="tag modify">修改</span>
+            <span class="tag create">新增</span>
+            <span class="tag delete">删除</span>
+            <span>[接口] 表示接口或数据定义</span>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="interfaces">
+        <h2>接口改动</h2>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>位置</th><th>最终定义</th><th>兼容性/调用方影响</th></tr>
+          </thead>
+          <tbody>
+            <tr data-interface-id="I01">
+              <td>I01</td>
+              <td><code>path/to/file.ext :: ExactSymbol</code></td>
+              <td><pre><code>完整且最终的类型、数据或函数接口定义</code></pre></td>
+              <td>准确说明调用方如何适配；没有影响则写“无”。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+
+    <section class="page" data-page="changes">
+      <h1>改动清单</h1>
+      <p class="meta">按 C01、C02... 的顺序执行。</p>
+
+      <article class="change-item" data-change-id="C01" data-action="modify" data-path="path/to/file.ext">
+        <div class="change-head">
+          <span class="tag modify">modify</span>
+          <h3>C01 · <code>path/to/file.ext</code></h3>
+        </div>
+        <dl class="change-grid">
+          <dt>精确位置</dt>
+          <dd><code>ExactType::exactFunction</code> 的具体分支或代码段。</dd>
+          <dt>改动内容</dt>
+          <dd>简洁描述要改什么。</dd>
+          <dt>目的</dt>
+          <dd>说明这项改动如何满足目标。</dd>
+          <dt>接口最终定义</dt>
+          <dd><pre><code>完整定义；没有接口改动时写“无”。</code></pre></dd>
+          <dt>内部实现位置</dt>
+          <dd>
+            <ol>
+              <li><code>ExactType::exactFunction</code> 的某分支：修改目的。</li>
+              <li><code>ExactType::helper</code> 的返回路径：修改目的。</li>
+            </ol>
+          </dd>
+        </dl>
+      </article>
+
+      <section data-section="revision-log">
+        <h2>调整记录</h2>
+        <p class="meta">初始版本。只有 `mini-work` 获得用户同意后，才追加小范围 plan 调整。</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
