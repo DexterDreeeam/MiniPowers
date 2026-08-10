@@ -52,6 +52,10 @@
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 8px; vertical-align: top; border: 1px solid var(--line); text-align: left; }
     th { background: #f5f7fb; }
+    .interface-table { table-layout: fixed; }
+    .interface-table .interface-location { width: 24%; }
+    .interface-table .interface-definition { width: 76%; }
+    .interface-table td:first-child code { overflow-wrap: anywhere; }
     code, pre { font-family: Consolas, "Courier New", monospace; }
     pre { overflow-wrap: anywhere; white-space: pre-wrap; margin: 6px 0; font-size: 11px; }
     .change-item { margin: 0 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; break-inside: avoid; }
@@ -125,16 +129,18 @@
 
       <section data-section="interfaces">
         <h2>接口改动</h2>
-        <table>
+        <table class="interface-table">
+          <colgroup>
+            <col class="interface-location">
+            <col class="interface-definition">
+          </colgroup>
           <thead>
-            <tr><th>ID</th><th>位置</th><th>最终定义</th><th>兼容性/调用方影响</th></tr>
+            <tr><th>位置</th><th>最终定义</th></tr>
           </thead>
           <tbody>
             <tr data-interface-id="I01">
-              <td>I01</td>
               <td><code>path/to/file.ext :: ExactSymbol</code></td>
               <td><pre><code>完整且最终的类型、数据或函数接口定义</code></pre></td>
-              <td>准确说明调用方如何适配；没有影响则写“无”。</td>
             </tr>
           </tbody>
         </table>

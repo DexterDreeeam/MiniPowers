@@ -123,7 +123,7 @@ digraph mini_work {
 
 ### 2. 审查唯一 plan
 
-读取 Overview、架构图、接口改动表和全部改动项。开始前确认：
+读取 Overview、架构图、接口改动表和全部改动项。接口行的稳定 ID 来自 `data-interface-id`；可见表格只需要“位置”和“最终定义”两列，不依赖可见 ID 或兼容性/调用方影响列。开始前确认：
 
 - HTML 是有效的 active MiniPowers plan。
 - create、modify、delete 的文件和顺序明确。
