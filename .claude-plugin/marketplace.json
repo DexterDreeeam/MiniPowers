@@ -8,7 +8,7 @@
     {
       "name": "minipowers",
       "description": "用两个中文 skill 完成精确的代码计划与严格的计划执行",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./",
       "author": {
         "name": "DexterDreeeam"

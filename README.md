@@ -2,7 +2,8 @@
 
 MiniPowers 是一个轻量的 skill marketplace，只包含两个中文 skill：
 
-- `mini-plan`：把明确、可行的代码目标整理为精确的两页 HTML plan。
+- `mini-plan`：把明确、可行的代码目标整理为精确的 tabbed HTML plan；复杂场景可增加维度 tab
+  和折叠详情。
 - `mini-work`：严格选择并执行一个 active plan，完成后归档到 `done`，不可行时归档到 `archive`。
 
 ## 安装
@@ -39,3 +40,11 @@ minipowers/
 - 用户主动停止小范围调整：plan 保留在 `minipowers/`，以后可继续。
 
 `done/` 和 `archive/` 不参与 active plan 搜索。
+
+## 复杂 plan
+
+新生成的 version 2 plan 固定包含 Overview 与 Changes 两个 tab，并可在两者之间增加任意数量的
+scenario/dimension tab。状态矩阵、failure catalog、模块接口组和 rollout 细节可以折叠展开。
+tab 支持 keyboard 与 URL hash，HTML 不依赖外部资源；打印时会展开所有 tab 和折叠内容。
+
+`mini-work` 同时兼容旧 version 1 plan，并会读取未选中 tab 与关闭折叠区块中的全部内容。

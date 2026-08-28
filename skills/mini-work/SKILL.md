@@ -49,6 +49,11 @@ minipowers/plan_*.html
 - 是 `minipowers/` 的直属文件。
 - `<meta name="minipowers-plan-status" content="active">`。
 - 包含 `data-page="overview"` 和 `data-page="changes"`。
+- version 1 的无 tab plan 与 version 2 的 tabbed plan 都有效。version 2 中 Overview 必须是第一个
+  tab，Changes 必须是最后一个 tab；额外 `data-page-kind="scenario"` panel 只属于同一个 plan。
+- version 2 的 tab/panel 必须一一对应：每个 `data-tab-target` 唯一匹配一个 `data-page`，
+  `aria-controls` 匹配 panel `id`，panel `aria-labelledby` 匹配 tab `id`，完整 HTML 的每个 `id`
+  全局唯一。任一映射损坏时该 plan 无效，不能开始 implement。
 
 `minipowers/done/`、`minipowers/archive/` 及其他子目录中的文件永远不参与选择。
 
@@ -123,22 +128,30 @@ digraph mini_work {
 
 ### 2. 审查唯一 plan
 
-读取 Overview、架构图、接口改动表和全部改动项。开始前确认：
+读取 Overview、每个 scenario/dimension tab、所有折叠区块、全部架构图、所有接口改动表和全部
+改动项。HTML 的 `hidden`、未选中 tab 或关闭的 `<details>` 只影响浏览器显示，不能跳过其内容。
+开始前确认：
 
 - HTML 是有效的 active MiniPowers plan。
 - create、modify、delete 的文件和顺序明确。
-- 每个接口改动都有完整最终定义。
+- 每个接口改动都在一个 interface table 中有且只有一个 canonical 完整最终定义；Changes item
+  只引用对应 `data-interface-id`，不能存在第二份可能漂移的接口定义。
 - 每个函数内部改动都有精确位置和目的。
+- 所有 `data-interface-id` 与 `data-change-id` 在完整 plan 中全局唯一。
+- 每个 scenario tab 的 `data-change-ref` 都存在于 Changes tab；scenario tab 不出现
+  `data-change-id`，也不复制 change item。
 - plan 不要求同时执行另一个 plan。
 
 审查的目的不是自由改写 plan，而是避免执行一个本身不可行的 plan。发现问题时按后文的 small / large 偏差分类，不猜测。
 
 ### 3. 严格 implement
 
-按 `data-change-id` 顺序逐项执行：
+只按 Changes tab 中的 `data-change-id` 顺序逐项执行。tab 的视觉顺序、当前选中状态和
+scenario 内的 change reference 不改变执行顺序：
 
 - 只 create、modify、delete 清单列出的文件。
-- 接口名称、类型、字段、参数顺序、默认值、返回值和错误契约与 plan 完全一致。
+- 接口名称、类型、字段、参数顺序、默认值、返回值和错误契约与 canonical interface table
+  完全一致。
 - 函数内部只改列出的位置，并实现对应目的。
 - 不做无关 refactor、cleanup 或“顺手优化”。
 - `namespace`、header include、import、using 可在已计划文件内按实现需要调整，不写回 plan。
@@ -191,8 +204,9 @@ digraph mini_work {
 用户选择调整并继续时：
 
 1. 先修改原 HTML，不能先修改代码。
-2. 同步更新目标、架构图、接口表、相关改动项，使 plan 再次与预期 implementation 完全一致。
-3. 在第二页调整记录中追加时间、原因、用户选择和受影响 ID。
+2. 同步更新 Overview、受影响 scenario tab、架构图、接口表、相关改动项，使 plan 再次与预期
+   implementation 完全一致。
+3. 在 Changes tab 的调整记录中追加时间、原因、用户选择和受影响 ID。
 4. 保持原文件名和 `active` 状态。
 5. 重新审查完整 plan 后继续。
 
@@ -216,8 +230,10 @@ digraph mini_work {
 全部改动项完成后，逐项对照：
 
 - 文件集合和 create、modify、delete 操作一致。
-- 所有接口最终定义与 implementation 完全一致。
+- 所有 canonical interface table 定义与 implementation 完全一致，Changes 中的 interface ID
+  引用全部可解析。
 - 所有函数内部位置和目的均已实现。
+- 每个 scenario tab 的 invariant、interface 和 change reference 均与 implementation 一致。
 - 没有 plan 外的代码改动；允许已计划文件内必要的模块可见性调整。
 
 只有完全一致时：

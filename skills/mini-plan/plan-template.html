@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="minipowers-plan-version" content="1">
+  <meta name="minipowers-plan-version" content="2">
   <meta name="minipowers-plan-status" content="active">
   <title>Plan title</title>
   <style>
@@ -49,11 +49,67 @@
     .tag.modify { background: var(--modify); }
     .tag.create { background: var(--create); }
     .tag.delete { background: var(--delete); }
+    .plan-tabs {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      display: flex;
+      width: min(210mm, calc(100vw - 32px));
+      margin: 0 auto 16px;
+      padding: 8px;
+      gap: 6px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgb(255 255 255 / 96%);
+      box-shadow: 0 8px 24px rgb(38 49 74 / 10%);
+    }
+    .plan-tab {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .plan-tab:hover { background: #f4f7ff; color: var(--ink); }
+    .plan-tab:focus-visible { outline: 3px solid rgb(36 87 214 / 25%); outline-offset: 1px; }
+    .plan-tab[aria-selected="true"] {
+      color: #fff;
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .page[hidden] { display: none; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 8px; vertical-align: top; border: 1px solid var(--line); text-align: left; }
     th { background: #f5f7fb; }
+    .interface-table { table-layout: fixed; }
+    .interface-table .interface-location { width: 24%; }
+    .interface-table .interface-definition { width: 76%; }
+    .interface-table td:first-child code { overflow-wrap: anywhere; }
     code, pre { font-family: Consolas, "Courier New", monospace; }
     pre { overflow-wrap: anywhere; white-space: pre-wrap; margin: 6px 0; font-size: 11px; }
+    details[data-collapsible] {
+      margin: 10px 0;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fbfcff;
+    }
+    details[data-collapsible] > summary {
+      padding: 10px 12px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    details[data-collapsible] > :not(summary) { margin-left: 12px; margin-right: 12px; }
+    details[data-collapsible] > :last-child { margin-bottom: 12px; }
+    .scenario-links { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; list-style: none; }
+    .scenario-links code { padding: 3px 6px; border-radius: 5px; background: #eef3ff; color: var(--accent); }
     .change-item { margin: 0 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; break-inside: avoid; }
     .change-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
     .change-grid { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; }
@@ -63,14 +119,29 @@
     @media print {
       body { background: #fff; }
       main { padding: 0; }
+      .plan-tabs { display: none; }
       .page { width: 210mm; min-height: 297mm; margin: 0; box-shadow: none; break-after: page; }
+      .page[hidden] { display: block; }
       .page:last-child { break-after: auto; }
     }
   </style>
 </head>
 <body>
   <main data-minipowers-plan data-plan-id="plan_YYYYMMDD_HHMM_meaningful_title">
-    <section class="page" data-page="overview">
+    <nav class="plan-tabs" role="tablist" aria-label="Plan sections">
+      <button class="plan-tab" type="button" role="tab" id="tab-overview"
+        aria-controls="panel-overview" aria-selected="true" tabindex="0"
+        data-tab-target="overview">Overview</button>
+      <button class="plan-tab" type="button" role="tab" id="tab-scenario-runtime"
+        aria-controls="panel-scenario-runtime" aria-selected="false" tabindex="-1"
+        data-tab-target="scenario-runtime">Runtime scenario</button>
+      <button class="plan-tab" type="button" role="tab" id="tab-changes"
+        aria-controls="panel-changes" aria-selected="false" tabindex="-1"
+        data-tab-target="changes">Changes</button>
+    </nav>
+
+    <section class="page" data-page="overview" data-page-kind="overview"
+      id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
       <header>
         <h1>Meaningful plan title</h1>
         <div class="meta">生成时间：<time datetime="YYYY-MM-DDTHH:MM:SS+08:00">YYYY-MM-DD HH:MM UTC+08:00</time></div>
@@ -125,23 +196,104 @@
 
       <section data-section="interfaces">
         <h2>接口改动</h2>
-        <table>
+        <table class="interface-table">
+          <colgroup>
+            <col class="interface-location">
+            <col class="interface-definition">
+          </colgroup>
           <thead>
-            <tr><th>ID</th><th>位置</th><th>最终定义</th><th>兼容性/调用方影响</th></tr>
+            <tr><th>位置</th><th>最终定义</th></tr>
           </thead>
           <tbody>
             <tr data-interface-id="I01">
-              <td>I01</td>
               <td><code>path/to/file.ext :: ExactSymbol</code></td>
               <td><pre><code>完整且最终的类型、数据或函数接口定义</code></pre></td>
-              <td>准确说明调用方如何适配；没有影响则写“无”。</td>
             </tr>
           </tbody>
         </table>
       </section>
     </section>
 
-    <section class="page" data-page="changes">
+    <section class="page" data-page="scenario-runtime" data-page-kind="scenario"
+      id="panel-scenario-runtime" role="tabpanel" aria-labelledby="tab-scenario-runtime" hidden>
+      <header>
+        <h1>Runtime scenario</h1>
+        <p class="summary">描述一个复杂但与总目标一致的场景维度，以及该维度必须保持的结果。</p>
+      </header>
+
+      <section data-section="scenario-invariants">
+        <h2>场景约束</h2>
+        <ul>
+          <li>列出 actor、state、data flow 与必须保持的 invariant。</li>
+          <li>列出 failure、retry、compatibility 或 rollout boundary。</li>
+        </ul>
+      </section>
+
+      <section data-section="scenario-architecture">
+        <h2>场景架构图</h2>
+        <div class="architecture">
+          <svg viewBox="0 0 760 210" role="img"
+            aria-labelledby="scenario-runtime-arch-title scenario-runtime-arch-desc">
+            <title id="scenario-runtime-arch-title">Runtime scenario architecture</title>
+            <desc id="scenario-runtime-arch-desc">展示该场景中的调用、状态和边界。</desc>
+            <defs>
+              <marker id="scenario-runtime-arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#5d687c"></path>
+              </marker>
+            </defs>
+            <rect x="35" y="65" width="180" height="80" rx="12" fill="#ffffff" stroke="#9aa6ba" stroke-width="2"></rect>
+            <text x="125" y="100" text-anchor="middle" font-size="14" fill="#172033">Scenario input</text>
+            <text x="125" y="124" text-anchor="middle" font-size="11" fill="#5d687c">state / event</text>
+            <line x1="215" y1="105" x2="300" y2="105" stroke="#5d687c" stroke-width="2"
+              marker-end="url(#scenario-runtime-arrow)"></line>
+            <rect x="305" y="40" width="220" height="130" rx="12" fill="#fff3c4" stroke="#d39b00" stroke-width="3"></rect>
+            <text x="415" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#172033">[修改] Scenario module</text>
+            <text x="415" y="108" text-anchor="middle" font-size="11" fill="#5d687c">transition / invariant</text>
+            <rect x="340" y="126" width="150" height="28" rx="7" fill="#f4f7ff" stroke="#2457d6"></rect>
+            <text x="415" y="145" text-anchor="middle" font-size="11" fill="#2457d6">[接口] I02</text>
+            <line x1="525" y1="105" x2="605" y2="105" stroke="#5d687c" stroke-width="2"
+              marker-end="url(#scenario-runtime-arrow)"></line>
+            <rect x="610" y="65" width="115" height="80" rx="12" fill="#dff7e7" stroke="#2d9b58" stroke-width="3"></rect>
+            <text x="667" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#172033">Expected</text>
+            <text x="667" y="124" text-anchor="middle" font-size="11" fill="#5d687c">observable result</text>
+          </svg>
+        </div>
+      </section>
+
+      <details data-collapsible open>
+        <summary>状态与 failure matrix</summary>
+        <table>
+          <thead><tr><th>初始状态</th><th>输入</th><th>最终状态</th><th>结果</th></tr></thead>
+          <tbody><tr><td>ExactState</td><td>ExactInput</td><td>ExactState</td><td>ExactResult</td></tr></tbody>
+        </table>
+      </details>
+
+      <details data-collapsible>
+        <summary>场景接口改动</summary>
+        <table class="interface-table">
+          <colgroup>
+            <col class="interface-location">
+            <col class="interface-definition">
+          </colgroup>
+          <thead><tr><th>位置</th><th>最终定义</th></tr></thead>
+          <tbody>
+            <tr data-interface-id="I02">
+              <td><code>path/to/scenario.ext :: ExactScenarioType</code></td>
+              <td><pre><code>该场景独占接口的完整最终定义</code></pre></td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+
+      <section data-section="scenario-change-references" data-change-ref="C01">
+        <h2>对应改动</h2>
+        <ul class="scenario-links"><li><code>C01</code></li></ul>
+      </section>
+    </section>
+
+    <section class="page" data-page="changes" data-page-kind="changes"
+      id="panel-changes" role="tabpanel" aria-labelledby="tab-changes" hidden>
       <h1>改动清单</h1>
       <p class="meta">按 C01、C02... 的顺序执行。</p>
 
@@ -158,7 +310,7 @@
           <dt>目的</dt>
           <dd>说明这项改动如何满足目标。</dd>
           <dt>接口最终定义</dt>
-          <dd><pre><code>完整定义；没有接口改动时写“无”。</code></pre></dd>
+          <dd><pre><code>I01、I02；以对应 interface table row 为唯一 canonical 定义。没有接口改动时写“无”。</code></pre></dd>
           <dt>内部实现位置</dt>
           <dd>
             <ol>
@@ -175,5 +327,66 @@
       </section>
     </section>
   </main>
+  <script>
+    (() => {
+      const root = document.querySelector("[data-minipowers-plan]");
+      if (!root) return;
+      const tabs = [...root.querySelectorAll('[role="tab"][data-tab-target]')];
+      const panels = [...root.querySelectorAll('[role="tabpanel"][data-page]')];
+      const details = [...root.querySelectorAll("details[data-collapsible]")];
+      const printState = new Map();
+
+      const select = (target, updateHash = true, focus = false) => {
+        if (!tabs.some((tab) => tab.dataset.tabTarget === target)) target = "overview";
+        for (const tab of tabs) {
+          const selected = tab.dataset.tabTarget === target;
+          tab.setAttribute("aria-selected", selected ? "true" : "false");
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected && focus) tab.focus();
+        }
+        for (const panel of panels) panel.hidden = panel.dataset.page !== target;
+        if (updateHash) history.replaceState(null, "", `#page-${target}`);
+      };
+
+      for (const [index, tab] of tabs.entries()) {
+        tab.addEventListener("click", () => select(tab.dataset.tabTarget));
+        tab.addEventListener("keydown", (event) => {
+          let next = index;
+          if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          select(tabs[next].dataset.tabTarget, true, true);
+        });
+      }
+
+      addEventListener("hashchange", () => {
+        const target = location.hash.startsWith("#page-")
+          ? location.hash.slice("#page-".length)
+          : "overview";
+        select(target, false);
+      });
+      addEventListener("beforeprint", () => {
+        for (const panel of panels) panel.hidden = false;
+        for (const item of details) {
+          printState.set(item, item.open);
+          item.open = true;
+        }
+      });
+      addEventListener("afterprint", () => {
+        for (const item of details) item.open = printState.get(item) ?? item.open;
+        printState.clear();
+        const selected = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+        select(selected?.dataset.tabTarget ?? "overview", false);
+      });
+
+      const initial = location.hash.startsWith("#page-")
+        ? location.hash.slice("#page-".length)
+        : "overview";
+      select(initial, false);
+    })();
+  </script>
 </body>
 </html>

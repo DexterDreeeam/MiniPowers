@@ -7,7 +7,9 @@ description: 当用户给出 feature、bug fix 或其他代码任务目标，并
 
 ## 目标
 
-把一个明确、可行的代码任务整理为一个可直接打开的两页 HTML plan。此 skill 只研究和写 plan，不 implement 代码。
+把一个明确、可行的代码任务整理为一个可直接打开的 tabbed HTML plan。简单任务只使用
+Overview 与 Changes 两个必选 tab；复杂但连贯的任务增加 scenario/dimension tab，并可用折叠区块
+承载详细接口、状态矩阵和边界场景。此 skill 只研究和写 plan，不 implement 代码。
 
 ## 接口改动
 
@@ -48,7 +50,7 @@ digraph mini_plan {
     "接口改动已精确到最终定义?" [shape=diamond];
     "补充研究或继续询问" [shape=box];
     "函数内部改动已列出每一处位置和目的?" [shape=diamond];
-    "生成两页 HTML" [shape=box];
+    "生成 tabbed HTML" [shape=box];
     "自检通过?" [shape=diamond];
     "修正 plan" [shape=box];
     "保存 active plan" [shape=box];
@@ -70,8 +72,8 @@ digraph mini_plan {
     "补充研究或继续询问" -> "接口改动已精确到最终定义?";
     "接口改动已精确到最终定义?" -> "函数内部改动已列出每一处位置和目的?" [label="yes"];
     "函数内部改动已列出每一处位置和目的?" -> "补充研究或继续询问" [label="no"];
-    "函数内部改动已列出每一处位置和目的?" -> "生成两页 HTML" [label="yes"];
-    "生成两页 HTML" -> "自检通过?";
+    "函数内部改动已列出每一处位置和目的?" -> "生成 tabbed HTML" [label="yes"];
+    "生成 tabbed HTML" -> "自检通过?";
     "自检通过?" -> "修正 plan" [label="no"];
     "修正 plan" -> "自检通过?";
     "自检通过?" -> "保存 active plan" [label="yes"];
@@ -115,14 +117,19 @@ digraph mini_plan {
 
 先列出全部 create、modify、delete 文件，再写内容：
 
-- **接口改动**：给出最终名称、完整类型、字段、参数顺序、默认值、返回值和错误契约。它必须能与未来 implementation 逐字或语义等价对照，不能使用“类似”“大概”“按需”等模糊词。
+- **接口改动**：在 Overview 或一个 scenario tab 的 interface table 中给出唯一 canonical 定义，
+  包含最终名称、完整类型、字段、参数顺序、默认值、返回值和错误契约。Changes item 只引用对应
+  `data-interface-id`，不复制定义。Canonical 定义必须能与未来 implementation 逐字或语义等价
+  对照，不能使用“类似”“大概”“按需”等模糊词。
 - **函数内部实现**：列出每一处修改位置。位置至少包含文件路径和 symbol；需要改同一 symbol 的多个分支时，分别写明分支/代码段及目的。
 - **新增文件**：说明职责、包含的接口和被谁使用。
 - **删除文件**：说明删除对象及相关调用如何处理。
 - **架构图**：画出当前修改范围内的模块、依赖方向和数据流；明确标记要修改的模块以及接口/定义。
 - 忽略 `namespace`、header include、import、using 等模块可见性细节。
 
-如果发现需要超过两个逻辑页面才能清楚表达，说明目标范围过大并先请用户拆分，不生成缩水或不完整的 plan。
+如果目标复杂但仍是一个连贯交付，可以按场景、子系统、状态模型、数据流或 rollout 维度增加 tab，
+不能为了维持固定 tab 数量而压缩或省略内容。只有多个目标可独立交付、没有共同完成条件时才要求拆成多个
+plan。额外 tab 只组织同一个 plan 的描述，不允许借此合并互不依赖的任务。
 
 ### 5. 生成 HTML
 
@@ -134,7 +141,9 @@ minipowers/
   archive/
 ```
 
-读取同目录的 `plan-template.html`，保持其 metadata、两页结构、`data-*` 属性和 print 样式。替换全部示例内容，不得留下占位符或第三个逻辑页面。
+读取同目录的 `plan-template.html`，保持其 metadata、tab 结构、`data-*` 属性、standalone
+JavaScript 和 print 样式。替换全部示例内容，不得留下占位符。简单任务删除示例 scenario tab；
+复杂任务复制 scenario tab，并为每个 tab 提供唯一、稳定的 slug。
 
 文件名必须是：
 
@@ -145,12 +154,22 @@ minipowers/plan_YYYYMMDD_HHMM_some_meaningful_plan_title.html
 - 时间使用用户当前本地时间。
 - title 使用有意义的英文小写 `snake_case`，不能使用 `untitled`、`misc`、`update` 等空泛名称。
 - 新 plan 的 `minipowers-plan-status` 必须是 `active`。
+- 新 plan 的 `minipowers-plan-version` 必须是 `2`。
 - HTML 必须完全 standalone，可直接打开；不得依赖 CDN、外部 CSS、外部 JavaScript 或网络字体。
 - 架构图使用 inline SVG 或纯 HTML/CSS，不使用外部渲染器。
+- tab button 的 `data-tab-target`、`aria-controls` 与对应 panel 的 `data-page`、`id` 必须一一匹配。
+- 完整 HTML 中每个 `id` 必须唯一。复制 scenario template 时，tab、panel、SVG title/desc、
+  marker 和全部引用 ID 都必须包含该 scenario slug。
+- Overview 必须是第一个 tab，Changes 必须是最后一个 tab。中间 tab 使用
+  `data-page="scenario-<lowercase-kebab-slug>"` 和 `data-page-kind="scenario"`。
+- tab 切换必须支持 mouse、Left/Right、Home/End、URL hash 和正确的 `aria-selected`/`hidden`
+  状态；打印时输出全部 tab。
+- 复杂内容使用原生 `<details data-collapsible>` 与 `<summary>`。折叠只改变显示，不得省略
+  interface、change、constraint 或 expected behavior；打印时展开全部 details。
 
-## 两页内容合同
+## Tab 内容合同
 
-### 第一页：Overview
+### 必选 tab：Overview
 
 严格按以下顺序：
 
@@ -160,9 +179,28 @@ minipowers/plan_YYYYMMDD_HHMM_some_meaningful_plan_title.html
    - `[修改]` 模块。
    - `[新增]` / `[删除]` 模块。
    - `[接口]` 类型、数据定义、函数接口。
-4. 接口改动表。没有接口改动时明确写“无接口改动”，不能省略该区块。
+4. 全局接口改动表，或指向 scenario tab 中接口表的完整索引。每个接口使用带稳定
+   `data-interface-id` 的 `<tr>`，可见内容严格只有“位置”和“最终定义”两列；“位置”使用较窄列，
+   “最终定义”使用主要宽度。ID 只保留在 `data-interface-id`，不要为 ID 或兼容性/调用方影响生成
+   可见列或单独字段。没有接口改动时明确写“无接口改动”，不能省略该区块。
 
-### 第二页：改动清单
+### 可选 tab：Scenario / Dimension
+
+每个 scenario tab 只描述一个明确维度，并按以下顺序包含：
+
+1. tab 标题、该维度摘要，以及它与总目标的关系。
+2. 此维度的 invariants、states、actors、data flow、failure modes 或 rollout constraints。
+3. 此维度的架构图、状态图、时序图或数据表；只保留真正解释该维度所需的视图。
+4. 此维度独占的接口改动表。接口 ID 在完整 plan 中全局唯一；一个接口只能完整定义一次，其他 tab
+   只能引用其 ID。
+5. 对应的 `data-change-ref`，明确该维度由 Changes tab 中哪些改动项实现。Scenario tab 中不能
+   出现 `data-change-id`。
+
+较长的状态矩阵、failure catalog、compatibility table 和逐文件接口组放进
+`<details data-collapsible>`。默认展开最重要的一个区块，其余区块可折叠。不能把目标摘要、关键
+架构图或 change-ID 映射只放在默认关闭的区块中。
+
+### 必选 tab：Changes
 
 每个改动项必须有稳定 ID，并包含：
 
@@ -170,21 +208,29 @@ minipowers/plan_YYYYMMDD_HHMM_some_meaningful_plan_title.html
 - 精确文件路径。
 - 精确位置：symbol、类型、字段或文件区段。
 - 改动内容和目的。
-- 接口改动的完整最终定义；没有则写“无”。
+- 接口改动的 canonical `data-interface-id` 引用；没有则写“无”。
 - 函数内部实现的每一处位置和目的；没有则写“无”。
 
 清单顺序就是 `mini-work` 的默认执行顺序。
+
+Changes tab 是唯一的执行顺序来源。Scenario tab 不能复制 change item；它只通过
+`data-change-ref="C01 C02"` 或可见的 change-ID 列表引用 Changes 中的全局条目。
 
 ## 自检
 
 保存前逐项检查：
 
 - 文件名、时间和 title 格式正确。
-- 只有两个逻辑页面，Overview 在前、改动清单在后。
+- Overview 是第一个 tab，Changes 是最后一个 tab，scenario slug 与 tab/panel 映射唯一。
+- 简单任务只保留两个必选 tab；复杂任务的每个 scenario tab 都是一个连贯维度。
 - 所有目标需求都有对应改动项。
-- 所有改动文件都出现在架构图或改动清单中。
-- 每个接口改动都有完整最终定义，而且跨改动项名称与类型一致。
+- 所有改动文件都出现在某个架构图或改动清单中。
+- 每个接口改动只在一个 interface table 中具有 canonical 完整最终定义；Changes item 引用真实
+  interface ID，不复制接口定义。
 - 每个函数内部改动都包含每一处位置和目的。
+- 每个 scenario tab 都引用至少一个真实 change ID，引用目标存在且不重复定义 change item。
+- 每个 `<details data-collapsible>` 都有非空 `<summary>`，折叠内容在 print 中会展开。
+- tab 支持 keyboard、hash、ARIA 与无网络 standalone 运行。
 - 没有 `namespace`、header include、import、using 细节。
 - 没有 compile、build、test 或验证步骤；目标本身修改 test 时，只描述 test 文件内容。
 - 没有 TBD、TODO、placeholder、待定、按需、类似处理等模糊内容。
