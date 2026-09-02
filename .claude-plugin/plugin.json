@@ -1,7 +1,7 @@
 {
   "name": "minipowers",
-  "description": "轻量的代码计划与计划执行 skills",
-  "version": "0.2.0",
+  "description": "仅面向源代码 implementation 的轻量计划与执行 skills",
+  "version": "0.2.1",
   "author": {
     "name": "DexterDreeeam"
   },

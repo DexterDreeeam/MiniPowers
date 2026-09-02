@@ -1,13 +1,23 @@
 ---
 name: mini-work
-description: 当项目中已有 MiniPowers HTML plan，用户希望按其中一个 plan 开始或继续 implement 时使用
+description: 仅当项目中已有用于源代码/测试代码 implementation 的 MiniPowers HTML plan，且用户希望开始或继续实现时使用；不要用于文档、Office 文件、架构图、翻译、研究或其他非代码 plan
 ---
 
 # Mini Work
 
 ## 目标
 
-从当前项目的 `minipowers/` 中严格选择并执行一个 active plan。不能合并、并行或顺带执行其他 plan。
+从当前项目的 `minipowers/` 中严格选择并执行一个至少包含一项源代码修改的 active plan。不能合并、并行
+或顺带执行其他 plan。
+
+## 适用范围
+
+`mini-work` 只执行源代码 implementation plan。有效 plan 的 Changes 必须至少包含一个实现源文件、
+接口/头文件或测试源文件的 create、modify 或 delete。
+
+纯文档、Office 文件、架构图、媒体、翻译、研究、排版、数据、配置、提示词、自动化定义或协作内容 plan
+不属于 MiniPowers，即使该 plan 位于代码仓库、使用 MiniPowers HTML 格式或包含复杂技术说明也不能执行。
+源代码 plan 可以包含直接相关的配套文档或配置改动，但这些改动不能是 plan 的全部内容。
 
 ## 接口改动
 
@@ -29,12 +39,13 @@ description: 当项目中已有 MiniPowers HTML plan，用户希望按其中一�
 
 1. 一次 invocation 必须严格执行零个或一个 plan，绝不能执行两个。
 2. 没有 active plan 时立即结束，不修改代码。
-3. 多个 active plan 时必须让用户选择，不能自行挑选。
-4. 选定后严格按 plan 的改动清单和接口最终定义 implement。
-5. 发现偏差时先停止，不能先改代码再补 plan。
-6. 未经用户明确同意，不能调整小范围偏差。
-7. 大范围偏差不能在本次执行中调整 plan 或继续 implement。
-8. 不增加 plan 中没有的 compile、build、test 或验证步骤。plan 本身修改 test 文件时，只 implement 该文件中列出的内容。
+3. plan 不包含源代码、接口/头文件或测试源文件改动时立即结束，不修改任何文件。
+4. 多个 active plan 时必须让用户选择，不能自行挑选。
+5. 选定后严格按 plan 的改动清单和接口最终定义 implement。
+6. 发现偏差时先停止，不能先改代码再补 plan。
+7. 未经用户明确同意，不能调整小范围偏差。
+8. 大范围偏差不能在本次执行中调整 plan 或继续 implement。
+9. 不增加 plan 中没有的 compile、build、test 或验证步骤。plan 本身修改 test 文件时，只 implement 该文件中列出的内容。
 
 ## active plan 的定义
 
@@ -49,6 +60,7 @@ minipowers/plan_*.html
 - 是 `minipowers/` 的直属文件。
 - `<meta name="minipowers-plan-status" content="active">`。
 - 包含 `data-page="overview"` 和 `data-page="changes"`。
+- Changes 至少包含一个实现源文件、接口/头文件或测试源文件改动；纯文档或其他非代码 plan 无效。
 - version 1 的无 tab plan 与 version 2 的 tabbed plan 都有效。version 2 中 Overview 必须是第一个
   tab，Changes 必须是最后一个 tab；额外 `data-page-kind="scenario"` panel 只属于同一个 plan。
 - version 2 的 tab/panel 必须一一对应：每个 `data-tab-target` 唯一匹配一个 `data-page`，
@@ -65,6 +77,7 @@ digraph mini_work {
     "数量?" [shape=diamond];
     "结束且不修改代码" [shape=doublecircle];
     "选定唯一 plan" [shape=box];
+    "包含源代码改动?" [shape=diamond];
     "询问用户选择一个" [shape=box];
     "用户已选择?" [shape=diamond];
     "读取并审查 plan" [shape=box];
@@ -88,7 +101,9 @@ digraph mini_work {
     "询问用户选择一个" -> "用户已选择?";
     "用户已选择?" -> "询问用户选择一个" [label="no / 继续澄清"];
     "用户已选择?" -> "选定唯一 plan" [label="yes"];
-    "选定唯一 plan" -> "读取并审查 plan";
+    "选定唯一 plan" -> "包含源代码改动?";
+    "包含源代码改动?" -> "结束且不修改代码" [label="no"];
+    "包含源代码改动?" -> "读取并审查 plan" [label="yes"];
     "读取并审查 plan" -> "当前步骤可严格按 plan 执行?";
     "当前步骤可严格按 plan 执行?" -> "按当前步骤 implement" [label="yes"];
     "按当前步骤 implement" -> "还有步骤?";
@@ -110,6 +125,7 @@ digraph mini_work {
 终态只能是：
 
 - 没有 plan 时“结束且不修改代码”。
+- plan 不包含源代码改动时“结束且不修改代码”。
 - 用户停止时“停止并保留 active plan”。
 - 大范围偏差时“标记 archived 并移动到 archive”。
 - 完成时“标记 done 并移动到 done”。
@@ -126,6 +142,9 @@ digraph mini_work {
 
 选择后冻结本次 scope。后续即使目录中出现新 plan，也不切换、不合并。
 
+选定 plan 后先检查 Changes 文件集合。若没有实现源文件、接口/头文件或测试源文件改动，说明该 plan
+不属于 MiniPowers 并立即结束；不得修改 plan、文档或其他文件，也不得将它移动到 `done/` 或 `archive/`。
+
 ### 2. 审查唯一 plan
 
 读取 Overview、每个 scenario/dimension tab、所有折叠区块、全部架构图、所有接口改动表和全部
@@ -133,6 +152,7 @@ digraph mini_work {
 开始前确认：
 
 - HTML 是有效的 active MiniPowers plan。
+- Changes 至少包含一个源代码、接口/头文件或测试源文件改动。
 - create、modify、delete 的文件和顺序明确。
 - 每个接口改动都在一个 interface table 中有且只有一个 canonical 完整最终定义；Changes item
   只引用对应 `data-interface-id`，不能存在第二份可能漂移的接口定义。
@@ -250,6 +270,7 @@ scenario 内的 change reference 不改变执行顺序：
 | 错误 | 正确做法 |
 |---|---|
 | 多个 plan 时选择最新的 | 必须让用户选择 |
+| 执行纯文档、Office、架构图或配置 plan | 说明不属于 MiniPowers，并且不修改任何文件 |
 | 同时执行两个相关 plan | 一次严格执行一个 |
 | 发现小问题后先改代码 | 先询问，再先更新 HTML |
 | 为了完成而新增未计划文件 | large 偏差，archive |

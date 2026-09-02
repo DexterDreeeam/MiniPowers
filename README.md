@@ -6,6 +6,13 @@ MiniPowers 是一个轻量的 skill marketplace，只包含两个中文 skill：
   和折叠详情。
 - `mini-work`：严格选择并执行一个 active plan，完成后归档到 `done`，不可行时归档到 `archive`。
 
+## 适用范围
+
+MiniPowers 只用于至少包含一项源代码、接口/头文件或测试源文件修改的软件 implementation。
+
+不要用于纯文档、Word/PowerPoint/Excel/PDF、架构图、图片、翻译、改写、排版、研究、摘要、数据整理、
+配置或协作内容任务。源代码任务可以附带直接相关的文档或配置更新，但非代码改动不能是 plan 的全部内容。
+
 ## 安装
 
 在 GitHub Copilot CLI 中注册 marketplace 并安装 plugin：
@@ -24,7 +31,7 @@ Claude Code 使用同一份 marketplace metadata：
 
 ## 使用
 
-先调用 `mini-plan` 并给出 feature、bug fix 或其他代码任务目标。生成的文件位于当前项目：
+先调用 `mini-plan` 并给出 feature、bug fix 或其他包含源代码修改的实现目标。生成的文件位于当前项目：
 
 ```text
 minipowers/

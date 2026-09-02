@@ -1,14 +1,14 @@
 {
   "name": "minipowers-marketplace",
-  "description": "MiniPowers 的轻量代码计划与执行 skill marketplace",
+  "description": "仅面向源代码 implementation 的 MiniPowers 计划与执行 skill marketplace",
   "owner": {
     "name": "DexterDreeeam"
   },
   "plugins": [
     {
       "name": "minipowers",
-      "description": "用两个中文 skill 完成精确的代码计划与严格的计划执行",
-      "version": "0.2.0",
+      "description": "用两个中文 skill 完成源代码 implementation 的精确计划与严格执行",
+      "version": "0.2.1",
       "source": "./",
       "author": {
         "name": "DexterDreeeam"
